@@ -34,7 +34,22 @@ gameboard = (function () {
         }
     }
 
-    return {createGameboard, getGameboard, displayGameboard, recordMove, checkWin}
+    const checkDraw = () => {
+        if (gameboardArray[0] !== "" && gameboardArray[1] !== "" && gameboardArray[2] !== "" &&
+            gameboardArray[3] !== "" && gameboardArray[4] !== "" && gameboardArray[5] !== "" &&
+            gameboardArray[6] !== "" && gameboardArray[7] !== "" && gameboardArray[8] !== "") {
+            return true
+        }
+    }
+
+    return {
+        createGameboard,
+        getGameboard,
+        displayGameboard,
+        recordMove,
+        checkWin,
+        checkDraw
+    }
 })();
 
 function createPlayer(name, icon) {
@@ -48,28 +63,26 @@ playGame = (function () {
 
     let currentPlayer;
 
-    const getActivePlayer = () => {
-        if (currentPlayer === playerX) {
-            currentPlayer = playerO;
-        } else {
-            currentPlayer = playerX;
-        }
+    const setActivePlayer = () => {
+        currentPlayer === playerX ? currentPlayer = playerO : currentPlayer = playerX;
         return currentPlayer
     }
 
-    const playMove = () => {
-        let activePlayer = getActivePlayer()
+    const playMove = (activePlayer) => {
         console.log(`It's ${activePlayer.name}'s move`);
         const index = prompt("What array position do you choose?:");
         gameboard.recordMove(index, activePlayer.icon)
         gameboard.displayGameboard()
         if (gameboard.checkWin()) {
             console.log(`The winner is ${activePlayer.name}`)
+        } else if (gameboard.checkDraw()) {
+            console.log("It's a Draw!")
         }
     }
 
-    while (!gameboard.checkWin()) {
-        playMove();
+    while (!gameboard.checkWin() && !gameboard.checkDraw()) {
+        let activePlayer = setActivePlayer();
+        playMove(activePlayer);
     }
 
     return {};
