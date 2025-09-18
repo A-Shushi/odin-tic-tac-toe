@@ -17,6 +17,60 @@ gameboard = (function () {
         console.log(gameboardArray.slice(6, 9))
     }
 
-    return {createGameboard, getGameboard, displayGameboard}
+    const recordMove = (index, playerIcon) => {
+        gameboardArray.splice(index, 1, playerIcon);
+    }
+
+    const checkWin = () => {
+        if (gameboardArray[0] === gameboardArray[1] && gameboardArray[0] === gameboardArray[2] && gameboardArray[0] !== "" ||
+            gameboardArray[3] === gameboardArray[4] && gameboardArray[3] === gameboardArray[5] && gameboardArray[3] !== "" ||
+            gameboardArray[6] === gameboardArray[7] && gameboardArray[6] === gameboardArray[8] && gameboardArray[6] !== "" ||
+            gameboardArray[0] === gameboardArray[3] && gameboardArray[0] === gameboardArray[6] && gameboardArray[0] !== "" ||
+            gameboardArray[1] === gameboardArray[4] && gameboardArray[1] === gameboardArray[7] && gameboardArray[1] !== "" ||
+            gameboardArray[2] === gameboardArray[5] && gameboardArray[2] === gameboardArray[8] && gameboardArray[2] !== "" ||
+            gameboardArray[0] === gameboardArray[4] && gameboardArray[0] === gameboardArray[8] && gameboardArray[0] !== "" ||
+            gameboardArray[2] === gameboardArray[4] && gameboardArray[2] === gameboardArray[6] && gameboardArray[2] !== "") {
+            return true
+        }
+    }
+
+    return {createGameboard, getGameboard, displayGameboard, recordMove, checkWin}
 })();
 
+function createPlayer(name, icon) {
+    return {name, icon}
+}
+
+playGame = (function () {
+    gameboard.createGameboard();
+    let playerX = createPlayer(prompt("Player 1 Name:"), "X");
+    let playerO = createPlayer(prompt("Player 2 Name:"), "O");
+
+    let currentPlayer;
+
+    const getActivePlayer = () => {
+        if (currentPlayer === playerX) {
+            currentPlayer = playerO;
+        } else {
+            currentPlayer = playerX;
+        }
+        return currentPlayer
+    }
+
+    const playMove = () => {
+        let activePlayer = getActivePlayer()
+        console.log(`It's ${activePlayer.name}'s move`);
+        const index = prompt("What array position do you choose?:");
+        gameboard.recordMove(index, activePlayer.icon)
+        gameboard.displayGameboard()
+        if (gameboard.checkWin()) {
+            console.log(`The winner is ${activePlayer.name}`)
+        }
+    }
+
+    while (!gameboard.checkWin()) {
+        playMove();
+    }
+
+    return {};
+})();
