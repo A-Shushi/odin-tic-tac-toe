@@ -55,18 +55,24 @@ gameboard = (function () {
 })();
 
 display = (function () {
-    const gameboardArray = gameboard.getGameboard()
-    const refresh = () => {
+    const setup = () => {
         for (let i = 0; i < 9; i++) {
             const newDiv = document.createElement("div");
             newDiv.setAttribute("index", `${i}`)
             newDiv.setAttribute("class", "game-tile")
-            newDiv.textContent = gameboardArray[i];
             gameArea.appendChild(newDiv)
         }
     }
-    refresh()
-    return {refresh}
+
+    const update = () => {
+        const gameboardArray = gameboard.getGameboard()
+        for (let i = 0; i < 9; i++) {
+            gameTiles[i].textContent = gameboardArray[i]
+        }
+    }
+
+    setup()
+    return {update}
 })()
 
 function createPlayer(name, icon) {
@@ -77,6 +83,8 @@ playGame = (function () {
     gameboard.createGameboard();
     // let playerX = createPlayer(prompt("Player 1 Name:"), "X");
     // let playerO = createPlayer(prompt("Player 2 Name:"), "O");
+    let playerX = createPlayer("A", "X");
+    let playerO = createPlayer("B", "O");
 
     let currentPlayer;
 
@@ -85,15 +93,15 @@ playGame = (function () {
         return currentPlayer
     }
 
-    const playMove = (activePlayer) => {
+    const playMove = (activePlayer, index) => {
         console.log(`It's ${activePlayer.name}'s move`);
-        const index = prompt("What array position do you choose?:");
         if (gameboard.getGameboard()[index] !== "") {
+            playGame.setActivePlayer()
             console.log("This position is already taken")
-            playMove(activePlayer)
         } else {
             gameboard.recordMove(index, activePlayer.icon)
             gameboard.displayGameboard()
+            display.update()
             if (gameboard.checkWin()) {
                 console.log(`The winner is ${activePlayer.name}`)
             } else if (gameboard.checkDraw()) {
@@ -102,10 +110,16 @@ playGame = (function () {
         }
     }
 
-    while (!gameboard.checkWin() && !gameboard.checkDraw()) {
-        let activePlayer = setActivePlayer();
-        playMove(activePlayer);
-    }
-
-    return {};
+    return {setActivePlayer, playMove};
 })();
+
+const gameTiles = document.querySelectorAll(".game-tile")
+gameTiles.forEach(tile => {
+    tile.addEventListener("click", (event) => {
+        if ((!gameboard.checkWin() && !gameboard.checkDraw())) {
+            const index = event.target.attributes.index.value;
+            const activePlayer = playGame.setActivePlayer()
+            playGame.playMove(activePlayer, index)
+        }
+    })
+})
