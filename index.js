@@ -71,12 +71,17 @@ playGame = (function () {
     const playMove = (activePlayer) => {
         console.log(`It's ${activePlayer.name}'s move`);
         const index = prompt("What array position do you choose?:");
-        gameboard.recordMove(index, activePlayer.icon)
-        gameboard.displayGameboard()
-        if (gameboard.checkWin()) {
-            console.log(`The winner is ${activePlayer.name}`)
-        } else if (gameboard.checkDraw()) {
-            console.log("It's a Draw!")
+        if (gameboard.getGameboard()[index] !== "") {
+            console.log("This position is already taken")
+            playMove(activePlayer)
+        } else {
+            gameboard.recordMove(index, activePlayer.icon)
+            gameboard.displayGameboard()
+            if (gameboard.checkWin()) {
+                console.log(`The winner is ${activePlayer.name}`)
+            } else if (gameboard.checkDraw()) {
+                console.log("It's a Draw!")
+            }
         }
     }
 
