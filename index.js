@@ -1,3 +1,5 @@
+const gameArea = document.querySelector(".main-container")
+
 gameboard = (function () {
     const gameboardArray = [];
 
@@ -52,14 +54,29 @@ gameboard = (function () {
     }
 })();
 
+display = (function () {
+    const gameboardArray = gameboard.getGameboard()
+    const refresh = () => {
+        for (let i = 0; i < 9; i++) {
+            const newDiv = document.createElement("div");
+            newDiv.setAttribute("index", `${i}`)
+            newDiv.setAttribute("class", "game-tile")
+            newDiv.textContent = gameboardArray[i];
+            gameArea.appendChild(newDiv)
+        }
+    }
+    refresh()
+    return {refresh}
+})()
+
 function createPlayer(name, icon) {
     return {name, icon}
 }
 
 playGame = (function () {
     gameboard.createGameboard();
-    let playerX = createPlayer(prompt("Player 1 Name:"), "X");
-    let playerO = createPlayer(prompt("Player 2 Name:"), "O");
+    // let playerX = createPlayer(prompt("Player 1 Name:"), "X");
+    // let playerO = createPlayer(prompt("Player 2 Name:"), "O");
 
     let currentPlayer;
 
