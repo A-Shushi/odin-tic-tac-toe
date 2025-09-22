@@ -1,4 +1,6 @@
-const gameArea = document.querySelector(".main-container")
+const gameArea = document.querySelector("#main-container")
+const gameLog = document.querySelector("#game-log")
+const startButton = document.querySelector("#start")
 
 gameboard = (function () {
     const gameboardArray = [];
@@ -64,7 +66,7 @@ display = (function () {
         }
     }
 
-    const update = () => {
+    const update = (gameTiles) => {
         const gameboardArray = gameboard.getGameboard()
         for (let i = 0; i < 9; i++) {
             gameTiles[i].textContent = gameboardArray[i]
@@ -72,6 +74,7 @@ display = (function () {
     }
 
     setup()
+
     return {update}
 })()
 
@@ -79,47 +82,61 @@ function createPlayer(name, icon) {
     return {name, icon}
 }
 
-playGame = (function () {
+playGame = (gameTiles) => {
     gameboard.createGameboard();
-    // let playerX = createPlayer(prompt("Player 1 Name:"), "X");
-    // let playerO = createPlayer(prompt("Player 2 Name:"), "O");
-    let playerX = createPlayer("A", "X");
-    let playerO = createPlayer("B", "O");
+    display.update(gameTiles)
+    gameLog.textContent = ""
+    let playerX = createPlayer(prompt("Player 1 Name:"), "X");
+    let playerO = createPlayer(prompt("Player 2 Name:"), "O");
 
     let currentPlayer;
+    console.log(currentPlayer)
 
     const setActivePlayer = () => {
         currentPlayer === playerX ? currentPlayer = playerO : currentPlayer = playerX;
-        return currentPlayer
     }
 
-    const playMove = (activePlayer, index) => {
+    const playMove = (activePlayer, index, gameTiles) => {
         console.log(`It's ${activePlayer.name}'s move`);
         if (gameboard.getGameboard()[index] !== "") {
-            playGame.setActivePlayer()
-            console.log("This position is already taken")
+            setActivePlayer()
         } else {
             gameboard.recordMove(index, activePlayer.icon)
             gameboard.displayGameboard()
-            display.update()
+            display.update(gameTiles)
             if (gameboard.checkWin()) {
                 console.log(`The winner is ${activePlayer.name}`)
+                gameLog.textContent = `The winner is ${activePlayer.name}`
+                startButton.textContent = "PLAY AGAIN"
             } else if (gameboard.checkDraw()) {
                 console.log("It's a Draw!")
+                gameLog.textContent = "It's a Draw!"
+                startButton.textContent = "PLAY AGAIN"
             }
         }
     }
 
-    return {setActivePlayer, playMove};
-})();
-
-const gameTiles = document.querySelectorAll(".game-tile")
-gameTiles.forEach(tile => {
-    tile.addEventListener("click", (event) => {
-        if ((!gameboard.checkWin() && !gameboard.checkDraw())) {
-            const index = event.target.attributes.index.value;
-            const activePlayer = playGame.setActivePlayer()
-            playGame.playMove(activePlayer, index)
-        }
+    gameTiles.forEach(tile => {
+        tile.addEventListener("click", (event) => {
+            if ((!gameboard.checkWin() && !gameboard.checkDraw())) {
+                const index = event.target.attributes.index.value;
+                console.log(currentPlayer)
+                setActivePlayer()
+                console.log(currentPlayer)
+                playMove(currentPlayer, index, gameTiles)
+            }
+        })
     })
+};
+
+startButton.addEventListener("click", () => {
+    startButton.textContent = "RESET"
+    let gameTiles = document.querySelectorAll(".game-tile")
+    gameTiles.forEach(tile => {
+        const replaceTile = tile.cloneNode(true)
+        tile.parentNode.replaceChild(replaceTile, tile)
+    })
+    gameTiles = document.querySelectorAll(".game-tile")
+    gameArea.className = "active";
+    playGame(gameTiles);
 })
